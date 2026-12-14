@@ -45,6 +45,15 @@ Copy `.env.example` to `.env.local` before starting the container. To share the 
 
 Run a single Node.js instance. Job status lives in that instance and prepared files use its temporary disk. The server prepares up to two files concurrently and deletes each file after its retention period. Allow room for the original video, the audio, and the merged output during preparation. Restarting the process clears job status. After an unclean shutdown, the operator can remove stale job folders under the system temporary directory's `video-transfer` folder once the app is stopped.
 
+## Deploy with Vercel and Render
+
+Vercel hosts the web interface. Render runs the Docker service with yt-dlp and FFmpeg. The browser gets a signed link and downloads the finished file directly from Render, including resumed requests.
+
+1. Create a Render Blueprint from this repository. The included `render.yaml` starts a single Docker web service on the Free plan for testing.
+2. Generate a random secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. In the Render service's environment, set `DOWNLOAD_WORKER_SECRET` to that value. Set `YOUTUBE_CHANNEL_IDS` on Render if you want to limit the worker to your channel.
+3. In the Vercel project's environment, set `DOWNLOAD_WORKER_URL` to the Render service's HTTPS origin and set `DOWNLOAD_WORKER_SECRET` to the same value. Redeploy Vercel. For company access, set `APP_USERNAME` and `APP_PASSWORD` on Vercel and use a team plan that supports commercial use.
+4. Open the Vercel site and test a 4K upload from your channel. Render Free services can take about a minute to start after idle time and are subject to traffic limits. [Render Free service limits](https://render.com/docs/free)
+
 ## Troubleshooting
 
 - When 4K is absent, check whether YouTube has finished processing it, then select **Find formats** again.

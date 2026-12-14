@@ -1,5 +1,6 @@
 import { resolution, type MediaFormat, type Video } from "@/lib/media";
-import { AppError, runYtDlp } from "@/lib/yt-dlp";
+import { AppError } from "@/lib/errors";
+import { runYtDlp } from "@/lib/yt-dlp";
 
 const cacheDuration = 3 * 60 * 1000;
 const maxCachedVideos = 64;

@@ -1,4 +1,4 @@
-import { AppError } from "@/lib/yt-dlp";
+import { AppError } from "@/lib/errors";
 
 export async function jsonBody(request: Request): Promise<Record<string, unknown>> {
   const type = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();

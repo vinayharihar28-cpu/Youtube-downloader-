@@ -7,7 +7,8 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { outputExtension, type DownloadStatus, type MediaFormat, type Video } from "@/lib/media";
 import { youtubeUrl } from "@/lib/youtube";
-import { AppError, runYtDlp } from "@/lib/yt-dlp";
+import { AppError } from "@/lib/errors";
+import { runYtDlp } from "@/lib/yt-dlp";
 
 type DownloadFile = {
   path: string;

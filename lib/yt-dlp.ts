@@ -2,20 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-
-export class AppError extends Error {
-  constructor(message: string, public readonly status = 500) {
-    super(message);
-  }
-}
-
-export function errorResponse(error: unknown) {
-  if (error instanceof AppError) {
-    return Response.json({ error: error.message }, { status: error.status });
-  }
-  console.error(error);
-  return Response.json({ error: "The server could not complete this request. Please try again." }, { status: 500 });
-}
+import { AppError } from "@/lib/errors";
 
 const suffix = process.platform === "win32" ? ".exe" : "";
 

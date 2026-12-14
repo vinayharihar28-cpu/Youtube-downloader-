@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: video-transfer-worker
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: DOWNLOAD_WORKER_SECRET
+        sync: false

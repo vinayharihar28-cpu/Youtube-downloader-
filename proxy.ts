@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { secureEqual } from "@/lib/download-worker";
 
 export function proxy(request: NextRequest) {
   const { APP_USERNAME: username, APP_PASSWORD: password } = process.env;
@@ -9,8 +9,7 @@ export function proxy(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const provided = authorization.match(/^Basic ([A-Za-z0-9+/=]+)$/i)?.[1] ?? "";
   const expected = Buffer.from(`${username}:${password}`).toString("base64");
-  const digest = (value: string) => createHash("sha256").update(value).digest();
-  if (timingSafeEqual(digest(provided), digest(expected))) return NextResponse.next();
+  if (secureEqual(provided, expected)) return NextResponse.next();
 
   return new NextResponse("Sign in to Video Transfer.", {
     status: 401,
