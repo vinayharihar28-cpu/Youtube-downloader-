@@ -147,11 +147,15 @@ async function inspectVideo(id: string): Promise<Video> {
   };
 }
 
-export async function getVideo(id: string, refresh = false) {
+export function invalidateVideoFormats(id: string) {
+  state.cache.delete(id);
+}
+
+export async function getVideo(id: string) {
   const active = state.inspections.get(id);
   if (active) return active;
   const cached = state.cache.get(id);
-  if (!refresh && cached && cached.expires > Date.now()) return cached.video;
+  if (cached && cached.expires > Date.now()) return cached.video;
   if (state.inspections.size >= 4) throw new AppError("The server is checking several videos. Try again shortly.", 429);
 
   const inspection = inspectVideo(id).then((video) => {

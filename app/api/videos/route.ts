@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const { url } = await jsonBody(request);
     const id = youtubeId(url);
     if (usesRemoteWorker()) return await requestDownloadWorker("/api/videos", { url: youtubeUrl(id) });
-    const video = await getVideo(id, true);
+    const video = await getVideo(id);
     return Response.json(video, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return errorResponse(error);

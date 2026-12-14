@@ -5,10 +5,21 @@ import { createInterface } from "node:readline";
 import { AppError } from "@/lib/errors";
 
 const suffix = process.platform === "win32" ? ".exe" : "";
+const rateLimitPauseSeconds = 60;
+const runtime = globalThis as typeof globalThis & { videoTransferRetryAt?: number };
+
+function rateLimitError(seconds: number) {
+  const unit = seconds === 1 ? "second" : "seconds";
+  return new AppError(`YouTube is rate limiting this server. Try again in ${seconds} ${unit}.`, 429, seconds);
+}
 
 function downloaderError(stderr: string) {
-  if (/not a bot|too many requests|http error 429|rate.?limit/i.test(stderr)) {
-    return new AppError("YouTube limited requests from this server. Try again later.", 503);
+  if (/not a bot/i.test(stderr)) {
+    return new AppError("YouTube requires verification for this download server.", 403);
+  }
+  if (/too many requests|http error 429|rate.?limit/i.test(stderr)) {
+    runtime.videoTransferRetryAt = Date.now() + rateLimitPauseSeconds * 1000;
+    return rateLimitError(rateLimitPauseSeconds);
   }
   if (/requested format is not available|no video formats found/i.test(stderr)) {
     return new AppError("The selected format is no longer available. Load the video's formats again.", 409);
@@ -34,6 +45,9 @@ export function runYtDlp(
   args: string[],
   options: { timeoutMs: number; onLine?: (line: string) => void },
 ) {
+  const retryAfter = Math.ceil(((runtime.videoTransferRetryAt ?? 0) - Date.now()) / 1000);
+  if (retryAfter > 0) return Promise.reject(rateLimitError(retryAfter));
+
   const bundledDirectory = join(process.cwd(), ".tools", "bin");
   const bundledDownloader = join(bundledDirectory, `yt-dlp${suffix}`);
   const executable = process.env.YTDLP_PATH?.trim() ||

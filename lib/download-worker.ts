@@ -61,10 +61,10 @@ export async function requestDownloadWorker(path: string, body?: object) {
     throw new AppError("The download server could not be reached with the configured URL and shared secret.", 503);
   }
 
-  return new Response(response.body, {
-    status: response.status,
-    headers: { "Content-Type": contentType, "Cache-Control": "no-store" },
-  });
+  const replyHeaders = new Headers({ "Content-Type": contentType, "Cache-Control": "no-store" });
+  const retryAfter = response.headers.get("retry-after");
+  if (retryAfter) replyHeaders.set("Retry-After", retryAfter);
+  return new Response(response.body, { status: response.status, headers: replyHeaders });
 }
 
 function fileSignature(id: string, expires: string, secret: string) {

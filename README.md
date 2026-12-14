@@ -57,6 +57,7 @@ Vercel hosts the web interface. Render runs the Docker service with yt-dlp and F
 ## Troubleshooting
 
 - When 4K is absent, check whether YouTube has finished processing it, then select **Find formats** again.
+- When YouTube requests verification, the download server needs authorized access. For a temporary rate limit, the app pauses new YouTube requests for one minute and can still show recently loaded formats.
 - If a previously available format fails, refresh the list. Availability depends on the upload and the server's access to YouTube.
 - If extraction stops working after a YouTube change, stop the app and run `npm run setup:tools -- --update` on Windows. With Docker, rebuild the runtime image using `docker build --no-cache --pull -t video-transfer .`.
 - Use `npm run typecheck` and `npm run build` to check the app before deployment.

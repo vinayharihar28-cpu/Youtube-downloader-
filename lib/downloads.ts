@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { outputExtension, type DownloadStatus, type MediaFormat, type Video } from "@/lib/media";
-import { youtubeUrl } from "@/lib/youtube";
+import { invalidateVideoFormats, youtubeUrl } from "@/lib/youtube";
 import { AppError } from "@/lib/errors";
 import { runYtDlp } from "@/lib/yt-dlp";
 
@@ -154,6 +154,7 @@ async function prepareDownload(job: Job, video: Video, format: MediaFormat, audi
     job.expires = Date.now() + fileLifetime;
   } catch (error) {
     if (!(error instanceof AppError)) console.error(error);
+    if (error instanceof AppError && error.status === 409) invalidateVideoFormats(video.id);
     job.status = {
       id, state: "failed",
       error: error instanceof AppError ? error.message : "The server could not prepare the file. Please try again.",
